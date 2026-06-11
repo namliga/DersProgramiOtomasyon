@@ -1,0 +1,133 @@
+﻿@model List<ODPNEU.Models.Kullanici>
+
+<h2>Öğrenci Listesi</h2>
+
+@if (TempData["OgrenciMesaji"] != null)
+{
+    <div class="alert alert-info">
+        @TempData["OgrenciMesaji"]
+    </div>
+}
+
+<div class="mb-3">
+    <div class="row">
+        <div class="col-md-4">
+            <input type="text"
+                   id="ogrenciAra"
+                   class="form-control"
+                   placeholder="Ad, Soyad veya Email ara..." />
+        </div>
+    </div>
+</div>
+
+<div style="max-height: 650px; overflow-y: auto;">
+
+<table class="table table-bordered" id="ogrenciTablosu">
+    <thead>
+        <tr>
+            <th>Ad</th>
+            <th>Soyad</th>
+            <th>E-posta</th>
+            <th>Danışman Öğretmen</th>
+            <th>Danışman Değiştir</th>
+            <th>Ders Yönetimi</th>
+            <th>Haftalık Çizelge</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Isim</td>
+                <td>@item.Soyisim</td>
+                <td>@item.Email</td>
+                <td>
+                    @if (item.DanismanOgretmen != null)
+                    {
+                        @(item.DanismanOgretmen.Isim + " " + item.DanismanOgretmen.Soyisim)
+                    }
+                    else
+                    {
+                        <span>Atanmadı</span>
+                    }
+                </td>
+                <td>
+                        <form asp-controller="Admin"
+                              asp-action="DanismanAta"
+                              method="post"
+                              asp-antiforgery="true"
+                              class="d-flex gap-2">
+
+                            <input type="hidden" name="ogrenciId" value="@item.Id" />
+
+                        <select name="ogretmenId" class="form-select">
+                            @foreach (var ogretmen in (List<ODPNEU.Models.Kullanici>)ViewBag.Ogretmenler)
+                            {
+                                if (item.DanismanOgretmenId == ogretmen.Id)
+                                {
+                                    <option value="@ogretmen.Id" selected>
+                                        @(ogretmen.Isim + " " + ogretmen.Soyisim)
+                                    </option>
+                                }
+                                else
+                                {
+                                    <option value="@ogretmen.Id">
+                                        @(ogretmen.Isim + " " + ogretmen.Soyisim)
+                                    </option>
+                                }
+                            }
+                        </select>
+
+                        <button type="submit" class="btn btn-primary">Ata</button>
+                    </form>
+                </td>
+                <td>
+                    <a asp-controller="Admin"
+                       asp-action="OgrenciDersYonet"
+                       asp-route-id="@item.Id"
+                       class="btn btn-primary">
+                        Derslerini Yönet
+                    </a>
+                </td>
+                    <td>
+                        <a asp-controller="Admin"
+                           asp-action="AdminOgrenciHaftalikCizelge"
+                           asp-route-id="@item.Id"
+                           class="btn btn-info">
+                            Çizelge
+                        </a>
+                    </td>
+            </tr>
+        }
+    </tbody>
+</table>
+</div>
+
+@section Scripts
+{
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const aramaKutusu = document.getElementById("ogrenciAra");
+            const tablo = document.getElementById("ogrenciTablosu");
+            const satirlar = tablo.getElementsByTagName("tbody")[0].getElementsByTagName("tr");
+
+            aramaKutusu.addEventListener("keyup", function () {
+                const filtre = aramaKutusu.value.toLocaleLowerCase('tr-TR').trim();
+
+                for (let i = 0; i < satirlar.length; i++) {
+                    const hucreler = satirlar[i].getElementsByTagName("td");
+
+                    const isim = hucreler[0]?.textContent.toLocaleLowerCase('tr-TR') || "";
+                    const soyisim = hucreler[1]?.textContent.toLocaleLowerCase('tr-TR') || "";
+                    const email = hucreler[2]?.textContent.toLocaleLowerCase('tr-TR') || "";
+
+                    if (isim.includes(filtre) || soyisim.includes(filtre) || email.includes(filtre)) {
+                        satirlar[i].style.display = "";
+                    } else {
+                        satirlar[i].style.display = "none";
+                    }
+                }
+            });
+        });
+    </script>
+}

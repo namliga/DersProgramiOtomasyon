@@ -1,0 +1,73 @@
+﻿@model ODPNEU.Models.Kullanici
+
+@{
+    var roller = ViewBag.Roller as List<ODPNEU.Models.Rol>;
+}
+
+<h2>Kullanıcı Ekle</h2>
+
+@if (TempData["KullaniciMesaji"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["KullaniciMesaji"]
+    </div>
+}
+
+<form asp-controller="Admin" asp-action="KullaniciEkle" method="post">
+    @Html.AntiForgeryToken()
+
+    <div class="mb-3">
+        <label asp-for="Isim" class="form-label">Ad</label>
+        <input asp-for="Isim" class="form-control" placeholder="Örn: Ahmet" />
+        <span asp-validation-for="Isim" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Soyisim" class="form-label">Soyad</label>
+        <input asp-for="Soyisim" class="form-control" placeholder="Örn: Yılmaz" />
+        <span asp-validation-for="Soyisim" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Email" class="form-label">E-posta Kullanıcı Adı</label>
+        <div class="input-group">
+            <input asp-for="Email"
+                   type="text"
+                   class="form-control"
+                   placeholder="Örn: cagri.ozkan" />
+            <span class="input-group-text">@@neu.edu.tr</span>
+        </div>
+        <small class="text-muted">
+            Sadece e-posta kullanıcı adını yazınız. Sistem @@neu.edu.tr uzantısını otomatik ekleyecektir.
+        </small>
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Sifre" class="form-label">Şifre</label>
+        <input asp-for="Sifre" type="password" class="form-control" placeholder="Şifre giriniz" />
+        <span asp-validation-for="Sifre" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="RolId" class="form-label">Rol</label>
+        <select asp-for="RolId" class="form-select">
+            <option value="">Rol seçiniz</option>
+
+            @if (roller != null)
+            {
+                foreach (var rol in roller)
+                {
+                    <option value="@rol.Id">@rol.RolAdi</option>
+                }
+            }
+        </select>
+        <span asp-validation-for="RolId" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Kullanıcıyı Kaydet</button>
+
+    <a asp-controller="Admin" asp-action="Index" class="btn btn-secondary">
+        Geri Dön
+    </a>
+</form>

@@ -1,0 +1,142 @@
+﻿@{
+    Layout = null;
+    ViewData["Title"] = "Giriş Yap";
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Giriş Yap - ODPNEU</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #0d3b66, #1d70b8);
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-wrapper {
+            width: 100%;
+            max-width: 450px;
+            padding: 20px;
+        }
+
+        .login-card {
+            background-color: white;
+            border-radius: 18px;
+            padding: 35px 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.18);
+        }
+
+        /* 🔥 LOGO */
+        .login-logo {
+            max-width: 350px;
+            width: 100%;
+            height: auto;
+            display: block;
+            margin: 0 auto 10px auto;
+        }
+
+        .login-subtitle {
+            text-align: center;
+            color: #6c757d;
+            font-size: 15px;
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .form-control {
+            height: 48px;
+            border-radius: 10px;
+        }
+
+        .btn-login {
+            width: 100%;
+            height: 48px;
+            border: none;
+            border-radius: 10px;
+            background-color: #0d3b66;
+            color: white;
+            font-weight: 600;
+            font-size: 16px;
+            transition: 0.2s ease;
+        }
+
+            .btn-login:hover {
+                background-color: #0b3155;
+            }
+
+        .login-footer {
+            text-align: center;
+            margin-top: 22px;
+            font-size: 14px;
+            color: #6c757d;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="login-wrapper">
+        <div class="login-card">
+
+            <div style="text-align:center; margin-bottom:20px;">
+
+                <!-- YDU LOGO -->
+                <img src="~/images/ydu.png"
+                     alt="YDU Logo"
+                     style="height:120px; margin-bottom:5px; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.25));" />
+
+                <!-- ODPNEU LOGO -->
+                <img src="~/images/logo.png"
+                     alt="ODPNEU Logo"
+                     style="max-width:260px; width:100%; margin-bottom:5px; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.25));" />
+
+                <!-- ALT YAZI -->
+                <div style="font-size:30px; font-weight:500; color:#374151;">
+                    Öğrenci Ders Programı
+                </div>
+
+            </div>
+
+            <form method="post">
+                <div class="mb-3">
+                    <label for="email" class="form-label">E-posta</label>
+                    <input type="email" id="email" name="email" class="form-control" placeholder="E-posta adresinizi giriniz" />
+                </div>
+
+                <div class="mb-4">
+                    <label for="sifre" class="form-label">Şifre</label>
+                    <input type="password" id="sifre" name="sifre" class="form-control" placeholder="Şifrenizi giriniz" />
+                </div>
+
+                @if (ViewBag.Hata != null)
+                {
+                    <div class="alert alert-danger mt-3">
+                        @ViewBag.Hata
+                    </div>
+                }
+
+                <button type="submit" class="btn-login">Giriş Yap</button>
+            </form>
+
+            <div class="login-footer">
+                &copy; 2026 ODPNEU - Mezuniyet Projesi
+            </div>
+
+        </div>
+    </div>
+</body>
+</html>

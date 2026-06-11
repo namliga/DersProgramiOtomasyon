@@ -1,0 +1,167 @@
+﻿@{
+    ViewData["Title"] = "Ana Sayfa";
+
+    var rol = Context.Session.GetString("KullaniciRol") ?? "";
+    rol = rol.Trim().ToLower();
+
+    var icerik = ViewBag.Icerik as ODPNEU.Models.AnaSayfaIcerik;
+    var duyurular = ViewBag.Duyurular as List<ODPNEU.Models.AnaSayfaDuyuru>;
+}
+
+<div class="mb-4">
+    <div class="d-flex justify-content-between align-items-start mb-3">
+        <div>
+            <h2 class="fw-bold">@icerik?.Baslik</h2>
+            <p class="text-muted">
+                @icerik?.KisaAciklama
+            </p>
+        </div>
+
+        @if (rol == "admin")
+        {
+            <a asp-controller="Home"
+               asp-action="AnaSayfaDuzenle"
+               class="btn btn-warning">
+                ✏ Düzenle
+            </a>
+        }
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-8 mb-3">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <h4 class="fw-bold mb-3">Sistem Hakkında</h4>
+
+                <p style="white-space: pre-line;">
+                    @icerik?.SistemHakkinda
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <h4 class="fw-bold mb-3">Duyurular</h4>
+
+                <div style="max-height: 300px; overflow-y: auto;">
+                    @if (duyurular != null && duyurular.Any())
+                    {
+                        foreach (var duyuru in duyurular)
+                        {
+                            <div class="alert alert-@duyuru.RenkTipi mb-2">
+                                @duyuru.Metin
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="alert alert-secondary">
+                            Henüz duyuru bulunmamaktadır.
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h4 class="fw-bold mb-3">Hızlı Erişim</h4>
+
+<div class="row">
+    @if (rol == "admin")
+    {
+        var adminKartlari = new[]
+        {
+        new { Baslik = "Dashboard", Aciklama = "Kullanıcı ve sistem özetleri", Controller = "Admin", Action = "Index" },
+        new { Baslik = "Kullanıcı Ekle", Aciklama = "Yeni kullanıcı kaydı oluştur", Controller = "Admin", Action = "KullaniciEkle" },
+        new { Baslik = "Öğrenci Listesi", Aciklama = "Öğrencileri görüntüle ve yönet", Controller = "Admin", Action = "OgrenciListesi" },
+        new { Baslik = "Öğretmen Listesi", Aciklama = "Öğretmenleri görüntüle", Controller = "Admin", Action = "OgretmenListesi" },
+        new { Baslik = "Ders Ekle", Aciklama = "Yeni ders kaydı oluştur", Controller = "Admin", Action = "DersEkle" },
+        new { Baslik = "Ders Listesi", Aciklama = "Dersleri düzenle ve öğretmen ata", Controller = "Admin", Action = "DersListesi" },
+        new { Baslik = "Sınıf Ekle", Aciklama = "Yeni sınıf veya fakülte ekle", Controller = "Admin", Action = "SinifEkle" },
+        new { Baslik = "Sınıf Listesi", Aciklama = "Sınıfları düzenle ve yönet", Controller = "Admin", Action = "SinifListesi" },
+        new { Baslik = "Program Oluştur", Aciklama = "Otomatik ders programı üret", Controller = "Admin", Action = "ProgramOlustur" },
+        new { Baslik = "Program Listesi", Aciklama = "Oluşturulan programı incele", Controller = "Admin", Action = "ProgramListesi" },
+        new { Baslik = "Haftalık Çizelge", Aciklama = "Programı çizelge halinde görüntüle", Controller = "Admin", Action = "HaftalikCizelge" },
+        new { Baslik = "Raporlar", Aciklama = "Ders seçim raporlarını incele", Controller = "Admin", Action = "Raporlar" }
+        };
+
+        foreach (var kart in adminKartlari)
+        {
+            <div class="col-md-3 mb-3">
+                <a asp-controller="@kart.Controller"
+                   asp-action="@kart.Action"
+                   class="text-decoration-none">
+                    <div class="card shadow-sm border-0 h-100">
+                        <div class="card-body text-center">
+                            <h5>@kart.Baslik</h5>
+                            <p class="text-muted mb-0">@kart.Aciklama</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        }
+    }
+    else if (rol == "öğretmen" || rol == "ögretmen" || rol == "ogretmen")
+    {
+        <div class="col-md-4 mb-3">
+            <a asp-controller="Home" asp-action="OgretmenPanel" class="text-decoration-none">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body text-center">
+                        <h5>Öğretmen Paneli</h5>
+                        <p class="text-muted mb-0">Verdiğiniz dersleri görüntüleyin</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <a asp-controller="Home" asp-action="Ogrencilerim" class="text-decoration-none">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body text-center">
+                        <h5>Danışman Öğrenciler</h5>
+                        <p class="text-muted mb-0">Öğrenci bilgileri ve ders yönetimi</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <a asp-controller="Home" asp-action="OgretmenHaftalikCizelge" class="text-decoration-none">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body text-center">
+                        <h5>Haftalık Çizelge</h5>
+                        <p class="text-muted mb-0">Haftalık ders programınızı görüntüleyin</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+    }
+    else if (rol == "öğrenci" || rol == "ögrenci" || rol == "ogrenci")
+    {
+        <div class="col-md-6 mb-3">
+            <a asp-controller="Home" asp-action="OgrenciPanel" class="text-decoration-none">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body text-center">
+                        <h5>Öğrenci Paneli</h5>
+                        <p class="text-muted mb-0">Bilgilerinizi ve derslerinizi görüntüleyin</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <a asp-controller="Home" asp-action="OgrenciHaftalikCizelge" class="text-decoration-none">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body text-center">
+                        <h5>Haftalık Çizelge</h5>
+                        <p class="text-muted mb-0">Ders programınızı haftalık olarak görüntüleyin</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+    }
+</div>

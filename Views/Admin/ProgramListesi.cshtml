@@ -1,0 +1,136 @@
+﻿@model List<ODPNEU.Models.DersAtama>
+
+@{
+    var saatSlotlari = ViewBag.SaatSlotlari as Dictionary<int, string>;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Oluşturulan Ders Programı</h2>
+
+    <div class="d-flex gap-2">
+        <a asp-controller="Admin"
+           asp-action="ProgramListesiExcel"
+           class="btn btn-success">
+            Excel'e Aktar
+        </a>
+
+        <a asp-controller="Admin"
+           asp-action="ProgramListesiPdf"
+           class="btn btn-danger">
+            PDF'e Aktar
+        </a>
+    </div>
+</div>
+
+<div class="row mb-3">
+    <div class="col-md-4">
+        <input type="text"
+               id="programAra"
+               class="form-control"
+               placeholder="Ders kodu, ders adı, öğretmen veya sınıf ara..." />
+    </div>
+</div>
+
+@if (TempData["ProgramMesaji"] != null)
+{
+    <div class="alert alert-info">
+        @TempData["ProgramMesaji"]
+    </div>
+}
+
+<div style="max-height: 650px; overflow-y: auto;">
+    <table class="table table-bordered" id="programTablosu">
+        <thead>
+            <tr>
+                <th>Ders Kodu</th>
+                <th>Ders Adı</th>
+                <th>Öğretmen</th>
+                <th>Sınıf</th>
+                <th>Gün</th>
+                <th>Saat</th>
+                <th>Düzenle</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Ders.DersKodu</td>
+                    <td>@item.Ders.DersAd</td>
+                    <td>@(item.Egitmen.Isim + " " + item.Egitmen.Soyisim)</td>
+                    <td>@item.Sinif.BlokAdi - @item.Sinif.SinifAd</td>
+
+                    <td>
+                        @{
+                            string gunAdi = item.Gun switch
+                            {
+                                DayOfWeek.Monday => "Pazartesi",
+                                DayOfWeek.Tuesday => "Salı",
+                                DayOfWeek.Wednesday => "Çarşamba",
+                                DayOfWeek.Thursday => "Perşembe",
+                                DayOfWeek.Friday => "Cuma",
+                                _ => item.Gun.ToString()
+                            };
+                        }
+
+                        @gunAdi
+                    </td>
+
+                    <td>
+                        @if (saatSlotlari != null && saatSlotlari.ContainsKey(item.SaatSlotu))
+                        {
+                            @saatSlotlari[item.SaatSlotu]
+                        }
+                        else
+                        {
+                            <span>Bilinmiyor</span>
+                        }
+                    </td>
+
+                    <td>
+                        <a asp-controller="Admin"
+                           asp-action="ProgramDuzenle"
+                           asp-route-id="@item.Id"
+                           class="btn btn-warning">
+                            Düzenle
+                        </a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Scripts
+{
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const aramaKutusu = document.getElementById("programAra");
+            const tablo = document.getElementById("programTablosu");
+            const satirlar = tablo.getElementsByTagName("tbody")[0].getElementsByTagName("tr");
+
+            aramaKutusu.addEventListener("keyup", function () {
+                const filtre = aramaKutusu.value.toLocaleLowerCase('tr-TR').trim();
+
+                for (let i = 0; i < satirlar.length; i++) {
+                    const hucreler = satirlar[i].getElementsByTagName("td");
+
+                    const dersKodu = hucreler[0]?.textContent.toLocaleLowerCase('tr-TR') || "";
+                    const dersAdi = hucreler[1]?.textContent.toLocaleLowerCase('tr-TR') || "";
+                    const ogretmen = hucreler[2]?.textContent.toLocaleLowerCase('tr-TR') || "";
+                    const sinif = hucreler[3]?.textContent.toLocaleLowerCase('tr-TR') || "";
+
+                    if (dersKodu.includes(filtre) ||
+                        dersAdi.includes(filtre) ||
+                        ogretmen.includes(filtre) ||
+                        sinif.includes(filtre)) {
+                        satirlar[i].style.display = "";
+                    } else {
+                        satirlar[i].style.display = "none";
+                    }
+                }
+            });
+        });
+    </script>
+}

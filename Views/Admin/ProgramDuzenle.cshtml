@@ -1,0 +1,165 @@
+﻿@model ODPNEU.Models.DersAtama
+
+@{
+    var siniflar = ViewBag.Siniflar as List<ODPNEU.Models.Siniflar>;
+    var bloklar = ViewBag.Bloklar as List<string>;
+    var gunler = ViewBag.Gunler as List<DayOfWeek>;
+    var saatSlotlari = ViewBag.SaatSlotlari as Dictionary<int, string>;
+}
+
+<h2>Program Kaydı Düzenle</h2>
+
+<form method="post" asp-controller="Admin" asp-action="ProgramDuzenle">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+
+    <div class="mb-3">
+        <label class="form-label">Ders</label>
+        <input value="@Model.Ders.DersKodu - @Model.Ders.DersAd" class="form-control" readonly />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Öğretmen</label>
+        <input value="@Model.Egitmen.Isim @Model.Egitmen.Soyisim" class="form-control" readonly />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Blok / Fakülte</label>
+        <select id="blokSec" class="form-select">
+            @if (bloklar != null && siniflar != null)
+            {
+                var seciliBlok = siniflar.FirstOrDefault(s => s.Id == Model.SinifId)?.BlokAdi;
+
+                @foreach (var blok in bloklar)
+                {
+                    if (blok == seciliBlok)
+                    {
+                        <option value="@blok" selected>@blok</option>
+                    }
+                    else
+                    {
+                        <option value="@blok">@blok</option>
+                    }
+                }
+            }
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Sınıf</label>
+        <select name="SinifId" id="sinifSec" class="form-select">
+            @if (siniflar != null)
+            {
+                @foreach (var sinif in siniflar)
+                {
+                    if (sinif.Id == Model.SinifId)
+                    {
+                        <option value="@sinif.Id" data-blok="@sinif.BlokAdi" selected>
+                            @sinif.BlokAdi - @sinif.SinifAd
+                        </option>
+                    }
+                    else
+                    {
+                        <option value="@sinif.Id" data-blok="@sinif.BlokAdi">
+                            @sinif.BlokAdi - @sinif.SinifAd
+                        </option>
+                    }
+                }
+            }
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Gün</label>
+        <select name="Gun" class="form-select">
+            @if (gunler != null)
+            {
+                @foreach (var gun in gunler)
+                {
+                    string gunAdi = gun switch
+                    {
+                        DayOfWeek.Monday => "Pazartesi",
+                        DayOfWeek.Tuesday => "Salı",
+                        DayOfWeek.Wednesday => "Çarşamba",
+                        DayOfWeek.Thursday => "Perşembe",
+                        DayOfWeek.Friday => "Cuma",
+                        _ => gun.ToString()
+                    };
+
+                    if (gun == Model.Gun)
+                    {
+                        <option value="@gun" selected>@gunAdi</option>
+                    }
+                    else
+                    {
+                        <option value="@gun">@gunAdi</option>
+                    }
+                }
+            }
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Saat Slotu</label>
+        <select name="SaatSlotu" class="form-select">
+            @if (saatSlotlari != null)
+            {
+                @foreach (var slot in saatSlotlari)
+                {
+                    if (slot.Key == Model.SaatSlotu)
+                    {
+                        <option value="@slot.Key" selected>@slot.Value</option>
+                    }
+                    else
+                    {
+                        <option value="@slot.Key">@slot.Value</option>
+                    }
+                }
+            }
+        </select>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+    <a asp-controller="Admin" asp-action="ProgramListesi" class="btn btn-secondary">Geri Dön</a>
+</form>
+
+@section Scripts
+{
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const blokSec = document.getElementById("blokSec");
+            const sinifSec = document.getElementById("sinifSec");
+
+            function siniflariFiltrele() {
+                const seciliBlok = blokSec.value;
+                const options = sinifSec.querySelectorAll("option");
+
+                let ilkGorunen = null;
+
+                options.forEach(option => {
+                    const blok = option.getAttribute("data-blok");
+
+                    if (blok === seciliBlok) {
+                        option.style.display = "";
+                        if (!ilkGorunen) {
+                            ilkGorunen = option;
+                        }
+                    } else {
+                        option.style.display = "none";
+                    }
+                });
+
+                const seciliOption = sinifSec.options[sinifSec.selectedIndex];
+                if (!seciliOption || seciliOption.style.display === "none") {
+                    if (ilkGorunen) {
+                        sinifSec.value = ilkGorunen.value;
+                    }
+                }
+            }
+
+            blokSec.addEventListener("change", siniflariFiltrele);
+
+            siniflariFiltrele();
+        });
+    </script>
+}

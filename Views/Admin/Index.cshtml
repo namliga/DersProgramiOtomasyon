@@ -1,0 +1,217 @@
+﻿@model List<ODPNEU.Models.Kullanici>
+
+<h2>Admin Paneli</h2>
+
+@if (TempData["KullaniciMesaji"] != null)
+{
+    <div class="alert alert-info">
+        @TempData["KullaniciMesaji"]
+    </div>
+}
+
+<div class="row mb-4">
+
+    <div class="col-md-4 mb-3">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <h6 class="text-muted">Toplam Kullanıcı</h6>
+                <h2>@ViewBag.ToplamKullanici</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <h6 class="text-muted">Toplam Öğrenci</h6>
+                <h2>@ViewBag.ToplamOgrenci</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <h6 class="text-muted">Toplam Öğretmen</h6>
+                <h2>@ViewBag.ToplamOgretmen</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <h6 class="text-muted">Danışmanı Yok</h6>
+                <h2>@ViewBag.DanismaniYok</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <h6 class="text-muted">Toplam Sınıf</h6>
+                <h2>@ViewBag.ToplamSinif</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <h6 class="text-muted">Toplam Ders</h6>
+                <h2>@ViewBag.ToplamDers</h2>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<hr />
+
+<h2>Kullanıcı Listesi</h2>
+
+<div class="mb-3">
+    <div class="row">
+        <div class="col-md-4">
+            <input type="text"
+                   id="kullaniciAra"
+                   class="form-control"
+                   placeholder="Ad, Soyad veya Email ara..." />
+        </div>
+    </div>
+</div>
+
+<div style="max-height: 650px; overflow-y: auto;">
+
+<table class="table table-bordered" id="kullaniciTablosu">
+    <thead>
+        <tr>
+            <th>İsim</th>
+            <th>Soyisim</th>
+            <th>Email</th>
+            <th>Rol</th>
+            <th>Görüntüle</th>
+            <th>Sil</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Isim</td>
+                <td>@item.Soyisim</td>
+                <td>@item.Email</td>
+                <td>@item.Rol.RolAdi</td>
+                <td>
+                    <a asp-controller="Admin"
+                       asp-action="KullaniciDetay"
+                       asp-route-id="@item.Id"
+                       class="btn btn-info">
+                        👁
+                    </a>
+                </td>
+                <td>
+                    <button type="button"
+                            class="btn btn-danger btn-sm"
+                            data-bs-toggle="modal"
+                            data-bs-target="#kullaniciSilModal"
+                            data-kullanici-id="@item.Id"
+                            data-kullanici-ad="@item.Isim @item.Soyisim"
+                            data-kendi-hesabi="@(Context.Session.GetInt32("KullaniciId") == item.Id ? "true" : "false")">
+                        Sil
+                    </button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+</div>
+
+<div class="modal fade" id="kullaniciSilModal" tabindex="-1" aria-labelledby="kullaniciSilModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="kullaniciSilModalLabel">Kullanıcı Silme Onayı</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+
+            <div class="modal-body">
+                <p>
+                    <strong id="silinecekKullaniciAdi"></strong> adlı kullanıcıyı silmek üzeresiniz.
+                </p>
+                <div id="kendiHesapUyarisi" class="alert alert-warning mt-3 d-none">
+                    Kendi kullanıcı hesabınızı silemezsiniz.
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    Vazgeç
+                </button>
+
+                <a id="kullaniciSilOnayLinki" class="btn btn-danger">
+                    Evet, Sil
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts
+{
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+                            const kullaniciSilModal = document.getElementById("kullaniciSilModal");
+                            if (kullaniciSilModal) 
+                            {
+                                kullaniciSilModal.addEventListener("show.bs.modal", function (event)
+                                {
+                                    const button = event.relatedTarget;
+                                    const kullaniciId = button.getAttribute("data-kullanici-id");
+                                    const kullaniciAd = button.getAttribute("data-kullanici-ad");
+                                    const kendiHesabi = button.getAttribute("data-kendi-hesabi") === "true";
+                                    const uyarı = document.getElementById("kendiHesapUyarisi");
+                                    const silLinki = document.getElementById("kullaniciSilOnayLinki");
+                                    document.getElementById("silinecekKullaniciAdi").textContent = kullaniciAd;
+                                    if (kendiHesabi) 
+                                    {
+                                        uyarı.classList.remove("d-none");
+                                        silLinki.classList.add("disabled");
+                                        silLinki.removeAttribute("href");
+                                        silLinki.textContent = "Silinemez";
+                                    } 
+                                    else 
+                                    {
+                                        uyarı.classList.add("d-none");
+                                        silLinki.classList.remove("disabled");
+                                        silLinki.href = "/Admin/KullaniciSil/" + kullaniciId;
+                                        silLinki.textContent = "Evet, Sil";
+                                    }
+                                });
+                            }
+            const aramaKutusu = document.getElementById("kullaniciAra");
+            const tablo = document.getElementById("kullaniciTablosu");
+            const satirlar = tablo.getElementsByTagName("tbody")[0].getElementsByTagName("tr");
+
+            aramaKutusu.addEventListener("keyup", function () {
+                const filtre = aramaKutusu.value.toLocaleLowerCase('tr-TR').trim();
+
+                for (let i = 0; i < satirlar.length; i++) {
+                    const hucreler = satirlar[i].getElementsByTagName("td");
+
+                    const isim = hucreler[0]?.textContent.toLocaleLowerCase('tr-TR') || "";
+                    const soyisim = hucreler[1]?.textContent.toLocaleLowerCase('tr-TR') || "";
+                    const email = hucreler[2]?.textContent.toLocaleLowerCase('tr-TR') || "";
+
+                    if (isim.includes(filtre) || soyisim.includes(filtre) || email.includes(filtre)) {
+                        satirlar[i].style.display = "";
+                    } else {
+                        satirlar[i].style.display = "none";
+                    }
+                }
+            });
+        });
+    </script>
+}

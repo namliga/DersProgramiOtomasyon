@@ -1,0 +1,33 @@
+﻿@model ODPNEU.Models.Siniflar
+
+<h2>Sınıf Ekle</h2>
+
+<form asp-controller="Admin" asp-action="SinifEkle" method="post">
+    @Html.AntiForgeryToken()
+
+    <div class="mb-3">
+        <label asp-for="BlokAdi" class="form-label">Blok / Fakülte Adı</label>
+        <input asp-for="BlokAdi"
+               class="form-control"
+               placeholder="Örn: Veterinerlik" />
+        <span asp-validation-for="BlokAdi" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="SinifAd" class="form-label">Sınıf Kodu</label>
+        <input asp-for="SinifAd"
+               class="form-control"
+               placeholder="Örn: VT101" />
+        <span asp-validation-for="SinifAd" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+        Sınıfı Kaydet
+    </button>
+
+    <a asp-controller="Admin"
+       asp-action="Index"
+       class="btn btn-secondary">
+        Geri Dön
+    </a>
+</form>

@@ -1,0 +1,86 @@
+﻿@model List<ODPNEU.Models.Kullanici>
+
+<h2>Öğretmen Listesi</h2>
+
+<div class="mb-3">
+    <div class="row">
+        <div class="col-md-4">
+            <input type="text"
+                   id="ogretmenAra"
+                   class="form-control"
+                   placeholder="Ad, Soyad veya Email ara..." />
+        </div>
+    </div>
+</div>
+
+<div style="max-height: 650px; overflow-y: auto;">
+
+<table class="table table-bordered" id="ogretmenTablosu">
+    <thead>
+        <tr>
+            <th>Ad</th>
+            <th>Soyad</th>
+            <th>E-posta</th>
+            <th>Rol</th>
+            <th>Görüntüle</th>
+            <th>Haftalık Çizelge</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Isim</td>
+                <td>@item.Soyisim</td>
+                <td>@item.Email</td>
+                <td>@item.Rol.RolAdi</td>
+                <td>
+                    <a asp-controller="Admin"
+                       asp-action="KullaniciDetay"
+                       asp-route-id="@item.Id"
+                       class="btn btn-info">
+                        👁
+                    </a>
+                </td>
+                <td>
+                    <a asp-controller="Admin"
+                    asp-action="AdminOgretmenHaftalikCizelge"
+                    asp-route-id="@item.Id"
+                    class="btn btn-primary">
+                    Çizelge
+                    </a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+</div>
+
+@section Scripts
+{
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const aramaKutusu = document.getElementById("ogretmenAra");
+            const tablo = document.getElementById("ogretmenTablosu");
+            const satirlar = tablo.getElementsByTagName("tbody")[0].getElementsByTagName("tr");
+
+            aramaKutusu.addEventListener("keyup", function () {
+                const filtre = aramaKutusu.value.toLocaleLowerCase('tr-TR').trim();
+
+                for (let i = 0; i < satirlar.length; i++) {
+                    const hucreler = satirlar[i].getElementsByTagName("td");
+
+                    const isim = hucreler[0]?.textContent.toLocaleLowerCase('tr-TR') || "";
+                    const soyisim = hucreler[1]?.textContent.toLocaleLowerCase('tr-TR') || "";
+                    const email = hucreler[2]?.textContent.toLocaleLowerCase('tr-TR') || "";
+
+                    if (isim.includes(filtre) || soyisim.includes(filtre) || email.includes(filtre)) {
+                        satirlar[i].style.display = "";
+                    } else {
+                        satirlar[i].style.display = "none";
+                    }
+                }
+            });
+        });
+    </script>
+}

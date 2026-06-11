@@ -1,0 +1,265 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - ODPNEU</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/ODPNEU.styles.css" asp-append-version="true" />
+
+    <style>
+        html, body {
+            min-height: 100%;
+        }
+
+        body {
+            margin: 0;
+            background-color: #f4f6f9;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            height: 60px;
+            background-color: #0d3b66;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+            .topbar .brand {
+                font-size: 22px;
+                font-weight: 700;
+                color: white;
+                text-decoration: none;
+            }
+
+            .topbar .user-info {
+                font-size: 14px;
+            }
+
+        .layout-wrapper {
+            display: flex;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .sidebar {
+            width: 240px;
+            min-width: 240px;
+            flex: 0 0 240px;
+            background-color: #ffffff;
+            border-right: 1px solid #e5e7eb;
+            padding: 24px 0;
+            min-height: 100%;
+            max-height: calc(100vh - 60px);
+            overflow-y: auto;
+        }
+
+            .sidebar::-webkit-scrollbar {
+                width: 6px;
+            }
+
+            .sidebar::-webkit-scrollbar-thumb {
+                background-color: #cbd5e1;
+                border-radius: 10px;
+            }
+
+            .sidebar::-webkit-scrollbar-track {
+                background-color: transparent;
+            }
+
+        .sidebar-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #6c757d;
+            padding: 0 20px 10px 20px;
+            text-transform: uppercase;
+        }
+
+        .sidebar .nav-link {
+            color: #1f2937;
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin: 4px 12px;
+            font-weight: 500;
+            white-space: normal;
+        }
+
+        .sidebar-section {
+            font-size: 11px;
+            font-weight: 700;
+            color: #9ca3af;
+            padding: 14px 20px 6px 20px;
+            text-transform: uppercase;
+            letter-spacing: .6px;
+        }
+
+        .sidebar-divider {
+            height: 1px;
+            background-color: #e5e7eb;
+            margin: 10px 20px;
+        }
+
+            .sidebar .nav-link:hover {
+                background-color: #e9f2ff;
+                color: #0d3b66;
+            }
+
+        .content-area {
+            flex-grow: 1;
+            padding: 30px;
+            min-width: 0;
+        }
+
+        .page-card {
+            background-color: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+            min-height: 500px;
+        }
+
+        .footer-area {
+            text-align: center;
+            color: #6c757d;
+            font-size: 14px;
+            padding: 14px 0;
+            border-top: 1px solid #e5e7eb;
+            background-color: white;
+        }
+
+        @@media (max-width: 991px) {
+            .layout-wrapper {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                min-width: 100%;
+                flex: 0 0 auto;
+                border-right: none;
+                border-bottom: 1px solid #e5e7eb;
+                max-height: none;
+            }
+
+            .content-area {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    @{
+        var rolGoster = Context.Session.GetString("KullaniciRol");
+        var rol = (rolGoster ?? "").Trim().ToLower();
+        var adSoyad = Context.Session.GetString("KullaniciAdSoyad");
+    }
+
+    <header class="topbar">
+        <a class="brand" asp-controller="Home" asp-action="AnaSayfa">ODPNEU</a>
+        <div class="user-info d-flex align-items-center gap-3">
+            @if (!string.IsNullOrEmpty(adSoyad) && !string.IsNullOrEmpty(rol))
+            {
+                <span>@adSoyad - @rolGoster</span>
+
+                <a asp-controller="Home" asp-action="Logout" class="btn btn-sm btn-light">
+                    Çıkış Yap
+                </a>
+            }
+            else
+            {
+                <span>Öğrenci Ders Programı Otomasyonu</span>
+            }
+        </div>
+    </header>
+
+    <div class="layout-wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-title">Menü</div>
+
+            <nav class="nav flex-column">
+
+                <div class="sidebar-section">Genel</div>
+                <a class="nav-link" asp-controller="Home" asp-action="AnaSayfa">Ana Sayfa</a>
+
+                @if (rol == "admin")
+                {
+                    <div class="sidebar-divider"></div>
+                    <div class="sidebar-section">Kullanıcı Yönetimi</div>
+
+                    <a class="nav-link" asp-controller="Admin" asp-action="Index">Dashboard / Kullanıcılar</a>
+                    <a class="nav-link" asp-controller="Admin" asp-action="KullaniciEkle">Kullanıcı Ekle</a>
+                    <a class="nav-link" asp-controller="Admin" asp-action="OgrenciListesi">Öğrenci Listesi</a>
+                    <a class="nav-link" asp-controller="Admin" asp-action="OgretmenListesi">Öğretmen Listesi</a>
+
+                    <div class="sidebar-divider"></div>
+                    <div class="sidebar-section">Ders ve Sınıf Yönetimi</div>
+
+                    <a class="nav-link" asp-controller="Admin" asp-action="DersEkle">Ders Ekle</a>
+                    <a class="nav-link" asp-controller="Admin" asp-action="DersListesi">Ders Listesi</a>
+                    <a class="nav-link" asp-controller="Admin" asp-action="SinifEkle">Sınıf Ekle</a>
+                    <a class="nav-link" asp-controller="Admin" asp-action="SinifListesi">Sınıf Listesi</a>
+
+                    <div class="sidebar-divider"></div>
+                    <div class="sidebar-section">Program İşlemleri</div>
+
+                    <a class="nav-link" asp-controller="Admin" asp-action="ProgramOlustur">Program Oluştur</a>
+                    <a class="nav-link" asp-controller="Admin" asp-action="ProgramListesi">Program Listesi</a>
+                    <a class="nav-link" asp-controller="Admin" asp-action="HaftalikCizelge">Haftalık Çizelge</a>
+
+                    <div class="sidebar-divider"></div>
+                    <div class="sidebar-section">Raporlama</div>
+
+                    <a class="nav-link" asp-controller="Admin" asp-action="Raporlar">Raporlar</a>
+                }
+                else if (rol == "öğretmen" || rol == "ögretmen" || rol == "ogretmen")
+                {
+                    <div class="sidebar-divider"></div>
+                    <div class="sidebar-section">Öğretmen İşlemleri</div>
+
+                    <a class="nav-link" asp-controller="Home" asp-action="OgretmenPanel">Öğretmen Paneli</a>
+                    <a class="nav-link" asp-controller="Home" asp-action="Ogrencilerim">Danışmanlık Yaptığım Öğrenciler</a>
+                    <a class="nav-link" asp-controller="Home" asp-action="OgretmenHaftalikCizelge">Haftalık Çizelge</a>
+                }
+                else if (rol == "öğrenci" || rol == "ögrenci" || rol == "ogrenci")
+                {
+                    <div class="sidebar-divider"></div>
+                    <div class="sidebar-section">Öğrenci İşlemleri</div>
+
+                    <a class="nav-link" asp-controller="Home" asp-action="OgrenciPanel">Öğrenci Paneli</a>
+                    <a class="nav-link" asp-controller="Home" asp-action="OgrenciHaftalikCizelge">Haftalık Çizelge</a>
+                }
+
+                <div class="sidebar-divider"></div>
+                <div class="sidebar-section">Hesap</div>
+
+                <a class="nav-link" asp-controller="Home" asp-action="SifreDegistir">Ayarlar</a>
+
+            </nav>
+        </aside>
+
+        <main class="content-area">
+            <div class="page-card">
+                @RenderBody()
+            </div>
+        </main>
+    </div>
+
+    <footer class="footer-area">
+        &copy; 2026 - ODPNEU | Mezuniyet Projesi
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

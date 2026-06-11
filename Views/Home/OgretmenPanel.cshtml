@@ -1,0 +1,54 @@
+﻿@model ODPNEU.Models.OgretmenPanelViewModel
+
+<h2>Öğretmen Paneli</h2>
+
+<h4>Öğretmen Bilgileri</h4>
+<table class="table table-bordered">
+    <tr>
+        <th>Ad</th>
+        <td>@Model.Ogretmen.Isim</td>
+    </tr>
+    <tr>
+        <th>Soyad</th>
+        <td>@Model.Ogretmen.Soyisim</td>
+    </tr>
+    <tr>
+        <th>E-posta</th>
+        <td>@Model.Ogretmen.Email</td>
+    </tr>
+    <tr>
+        <th>Rol</th>
+        <td>@Model.Ogretmen.Rol.RolAdi</td>
+    </tr>
+</table>
+
+<h4 class="mt-4">Verdiğim Dersler</h4>
+@if (Model.Dersler == null || !Model.Dersler.Any())
+{
+    <div class="alert alert-warning">
+        Bu öğretmene ait ders bulunmuyor.
+    </div>
+}
+else
+{
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Ders</th>
+                <th>Sınıf</th>
+                <th>Gün</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var ders in Model.Dersler)
+            {
+                <tr>
+                    <td>@ders.Ders.DersAd</td>
+                    <td>@ders.Sinif.SinifAd</td>
+                    <td>@ders.Gun</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+

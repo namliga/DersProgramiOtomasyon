@@ -1,0 +1,180 @@
+﻿@model ODPNEU.Models.AnaSayfaIcerik
+
+@{
+    ViewData["Title"] = "Ana Sayfa Düzenle";
+    var duyurular = ViewBag.Duyurular as List<ODPNEU.Models.AnaSayfaDuyuru>;
+}
+
+<h2>Ana Sayfa Düzenle</h2>
+
+<form asp-controller="Home" asp-action="AnaSayfaDuzenle" method="post">
+    @Html.AntiForgeryToken()
+
+    <input type="hidden" asp-for="Id" />
+
+    <div class="mb-3">
+        <label asp-for="Baslik" class="form-label">Ana Başlık</label>
+        <input asp-for="Baslik" class="form-control" />
+        <span asp-validation-for="Baslik" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="KisaAciklama" class="form-label">Kısa Açıklama</label>
+        <textarea asp-for="KisaAciklama" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="KisaAciklama" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="SistemHakkinda" class="form-label">Sistem Hakkında</label>
+        <textarea asp-for="SistemHakkinda" class="form-control" rows="7"></textarea>
+        <span asp-validation-for="SistemHakkinda" class="text-danger"></span>
+    </div>
+
+    <hr />
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="mb-0">Duyurular</h4>
+
+        <button type="button" class="btn btn-success btn-sm" id="duyuruEkleBtn">
+            + Yeni Duyuru
+        </button>
+    </div>
+
+    <div id="duyuruAlani">
+        @if (duyurular != null && duyurular.Any())
+        {
+            foreach (var duyuru in duyurular)
+            {
+                <div class="card mb-3 duyuru-item">
+                    <div class="card-body">
+                        <div class="mb-2">
+                            <label class="form-label">Duyuru Metni</label>
+                            <textarea name="duyuruMetinleri" class="form-control" rows="2">@duyuru.Metin</textarea>
+                        </div>
+
+                        <div class="mb-2">
+                            <label class="form-label">Duyuru Rengi</label>
+                            <select name="duyuruRenkleri" class="form-select">
+                                @if (duyuru.RenkTipi == "primary")
+                                {
+                                    <option value="primary" selected>Mavi</option>
+                                }
+                                else
+                                {
+                                    <option value="primary">Mavi</option>
+                                }
+
+                                @if (duyuru.RenkTipi == "warning")
+                                {
+                                    <option value="warning" selected>Sarı</option>
+                                }
+                                else
+                                {
+                                    <option value="warning">Sarı</option>
+                                }
+
+                                @if (duyuru.RenkTipi == "success")
+                                {
+                                    <option value="success" selected>Yeşil</option>
+                                }
+                                else
+                                {
+                                    <option value="success">Yeşil</option>
+                                }
+
+                                @if (duyuru.RenkTipi == "danger")
+                                {
+                                    <option value="danger" selected>Kırmızı</option>
+                                }
+                                else
+                                {
+                                    <option value="danger">Kırmızı</option>
+                                }
+
+                                @if (duyuru.RenkTipi == "info")
+                                {
+                                    <option value="info" selected>Açık Mavi</option>
+                                }
+                                else
+                                {
+                                    <option value="info">Açık Mavi</option>
+                                }
+                            </select>
+                        </div>
+
+                        <button type="button" class="btn btn-outline-danger btn-sm duyuru-sil-btn">
+                            Duyuruyu Kaldır
+                        </button>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+
+    <div class="mt-4">
+        <button type="submit" class="btn btn-primary">
+            Kaydet
+        </button>
+
+        <a asp-controller="Home" asp-action="AnaSayfa" class="btn btn-secondary">
+            Vazgeç
+        </a>
+    </div>
+</form>
+
+@section Scripts
+{
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const duyuruAlani = document.getElementById("duyuruAlani");
+            const duyuruEkleBtn = document.getElementById("duyuruEkleBtn");
+
+            function silButonlariniBagla() {
+                document.querySelectorAll(".duyuru-sil-btn").forEach(function (btn) {
+                    btn.onclick = function () {
+                        btn.closest(".duyuru-item").remove();
+                    };
+                });
+            }
+            duyuruEkleBtn.addEventListener("click", function () {
+                const yeniDuyuru = document.createElement("div");
+                yeniDuyuru.className = "card mb-3 duyuru-item";
+
+                yeniDuyuru.innerHTML = `
+                    <div class="card-body">
+                        <div class="mb-2">
+                            <label class="form-label">Duyuru Metni</label>
+                            <textarea name="duyuruMetinleri" class="form-control" rows="2"></textarea>
+                        </div>
+
+                        <div class="mb-2">
+                            <label class="form-label">Duyuru Rengi</label>
+                            <select name="duyuruRenkleri" class="form-select">
+                                <option value="primary">Mavi</option>
+                                <option value="warning">Sarı</option>
+                                <option value="success">Yeşil</option>
+                                <option value="danger">Kırmızı</option>
+                                <option value="info">Açık Mavi</option>
+                            </select>
+                        </div>
+
+                        <button type="button" class="btn btn-outline-danger btn-sm duyuru-sil-btn">
+                            Duyuruyu Kaldır
+                        </button>
+                    </div>`;
+
+                        duyuruAlani.appendChild(yeniDuyuru);
+                        silButonlariniBagla();
+                        
+                        yeniDuyuru.scrollIntoView({
+                            behavior: "smooth",
+                            block: "center"
+                        });
+                        
+                        yeniDuyuru.querySelector("textarea").focus();
+                    });
+
+            silButonlariniBagla();
+        });
+    </script>
+}

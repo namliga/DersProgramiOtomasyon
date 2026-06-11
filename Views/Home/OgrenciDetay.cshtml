@@ -1,0 +1,102 @@
+﻿@model ODPNEU.Models.Kullanici
+
+@{
+    bool duzenleModu = ViewBag.Duzenle != null && (bool)ViewBag.Duzenle;
+}
+
+<h2>Öğrenci Detayı</h2>
+
+@if (!duzenleModu)
+{
+    <table class="table table-bordered">
+        <tr>
+            <th>Ad</th>
+            <td>@Model.Isim</td>
+        </tr>
+        <tr>
+            <th>Soyad</th>
+            <td>@Model.Soyisim</td>
+        </tr>
+        <tr>
+            <th>E-posta</th>
+            <td>@Model.Email</td>
+        </tr>
+        <tr>
+            <th>Şifre</th>
+            <td>@Model.Sifre</td>
+        </tr>
+        <tr>
+            <th>Sınıf</th>
+            <td>@(Model.Sinif != null ? Model.Sinif.SinifAd : "Atanmadı")</td>
+        </tr>
+        <tr>
+            <th>Danışman Öğretmen</th>
+            <td>
+                @if (Model.DanismanOgretmen != null)
+                {
+                    @(Model.DanismanOgretmen.Isim + " " + Model.DanismanOgretmen.Soyisim)
+                }
+                else
+                {
+                    <span>Atanmadı</span>
+                }
+            </td>
+        </tr>
+    </table>
+
+    <div class="mt-3">
+        <a asp-controller="Home"
+           asp-action="OgrenciDetay"
+           asp-route-id="@Model.Id"
+           asp-route-duzenle="true"
+           class="btn btn-warning">
+            Düzenle
+        </a>
+        <a asp-controller="Home"
+           asp-action="OgrenciDersYonet"
+           asp-route-id="@Model.Id"
+           class="btn btn-primary">
+            Derslerini Yönet
+        </a>
+
+        <a asp-controller="Home" asp-action="OgretmenPanel" class="btn btn-secondary">
+            Geri Dön
+        </a>
+    </div>
+}
+else
+{
+    <form method="post" asp-controller="Home" asp-action="OgrenciDuzenle">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="KullaniciId" value="@Model.Id" />
+
+        <div class="mb-3">
+            <label class="form-label">Ad</label>
+            <input name="Isim" value="@Model.Isim" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Soyad</label>
+            <input name="Soyisim" value="@Model.Soyisim" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">E-posta</label>
+            <input name="Email" value="@Model.Email" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Şifre</label>
+            <input name="Sifre" value="@Model.Sifre" class="form-control" />
+        </div>
+
+        <button type="submit" class="btn btn-primary">Kaydet</button>
+
+        <a asp-controller="Home"
+           asp-action="OgrenciDetay"
+           asp-route-id="@Model.Id"
+           class="btn btn-secondary">
+            Vazgeç
+        </a>
+    </form>
+}

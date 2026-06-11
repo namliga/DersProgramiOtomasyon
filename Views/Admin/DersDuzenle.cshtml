@@ -1,0 +1,83 @@
+﻿@model ODPNEU.Models.Dersler
+
+@{
+    var ogretmenler = ViewBag.Ogretmenler as List<ODPNEU.Models.Kullanici>;
+}
+
+<h2>Ders Düzenle</h2>
+
+<form asp-controller="Admin" asp-action="DersDuzenle" method="post">
+    @Html.AntiForgeryToken()
+
+    <input type="hidden" asp-for="Id" />
+
+    <div class="mb-3">
+        <label asp-for="DersKodu" class="form-label">Ders Kodu</label>
+        <input asp-for="DersKodu" class="form-control" />
+        <span asp-validation-for="DersKodu" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="DersAd" class="form-label">Ders Adı</label>
+        <input asp-for="DersAd" class="form-control" />
+        <span asp-validation-for="DersAd" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="HaftalikSaat" class="form-label">Haftalık Saat</label>
+        <select asp-for="HaftalikSaat" class="form-select">
+            <option value="">Haftalık saat seçiniz</option>
+
+            @if (Model.HaftalikSaat == 2)
+            {
+                <option value="2" selected>2 Saat</option>
+            }
+            else
+            {
+                <option value="2">2 Saat</option>
+            }
+
+            @if (Model.HaftalikSaat == 3)
+            {
+                <option value="3" selected>3 Saat</option>
+            }
+            else
+            {
+                <option value="3">3 Saat</option>
+            }
+        </select>
+        <span asp-validation-for="HaftalikSaat" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="EgitmenId" class="form-label">Öğretmen</label>
+        <select asp-for="EgitmenId" class="form-select">
+            <option value="">Öğretmen atanmadı</option>
+
+            @if (ogretmenler != null)
+            {
+                foreach (var ogretmen in ogretmenler)
+                {
+                    if (Model.EgitmenId == ogretmen.Id)
+                    {
+                        <option value="@ogretmen.Id" selected>
+                            @ogretmen.Isim @ogretmen.Soyisim
+                        </option>
+                    }
+                    else
+                    {
+                        <option value="@ogretmen.Id">
+                            @ogretmen.Isim @ogretmen.Soyisim
+                        </option>
+                    }
+                }
+            }
+        </select>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Güncelle</button>
+
+    <a asp-controller="Admin" asp-action="DersListesi" class="btn btn-secondary">
+        Geri Dön
+    </a>
+</form>

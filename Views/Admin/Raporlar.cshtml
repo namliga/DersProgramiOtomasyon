@@ -1,0 +1,95 @@
+﻿@{
+    var dersRaporlari = ViewBag.DersRaporlari as IEnumerable<dynamic>;
+    var enCokSecilenDers = ViewBag.EnCokSecilenDers;
+    var hicSecilmeyenDersler = ViewBag.HicSecilmeyenDersler as IEnumerable<dynamic>;
+}
+
+<h2>Raporlar</h2>
+
+<div class="row mb-4">
+    <div class="col-md-4 mb-3">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <h6 class="text-muted">Toplam Ders Kaydı</h6>
+                <h2>@ViewBag.ToplamDersKaydi</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <h6 class="text-muted">En Çok Seçilen Ders</h6>
+                @if (enCokSecilenDers != null)
+                {
+                    <h5>@enCokSecilenDers.DersKodu</h5>
+                    <div>@enCokSecilenDers.DersAd</div>
+                    <div>@enCokSecilenDers.OgrenciSayisi öğrenci</div>
+                }
+                else
+                {
+                    <div>Veri yok</div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <h6 class="text-muted">Hiç Seçilmeyen Ders Sayısı</h6>
+                <h2>@(hicSecilmeyenDersler != null ? hicSecilmeyenDersler.Count() : 0)</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h4>Ders Bazlı Öğrenci Sayıları</h4>
+
+<div style="max-height: 520px; overflow-y: auto;">
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Ders Kodu</th>
+            <th>Ders Adı</th>
+            <th>Öğrenci Sayısı</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (dersRaporlari != null)
+        {
+            @foreach (var item in dersRaporlari)
+            {
+                <tr>
+                    <td>@item.DersKodu</td>
+                    <td>@item.DersAd</td>
+                    <td>@item.OgrenciSayisi</td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>
+</div>
+
+<h4 class="mt-4">Hiç Seçilmeyen Dersler</h4>
+
+@if (hicSecilmeyenDersler != null && hicSecilmeyenDersler.Any())
+{
+    <div style="max-height: 420px; overflow-y: auto;">
+    <ul class="list-group">
+        @foreach (var item in hicSecilmeyenDersler)
+        {
+            <li class="list-group-item">
+                @item.DersKodu - @item.DersAd
+            </li>
+        }
+    </ul>
+    </div>
+}
+else
+{
+    <div class="alert alert-success">
+        Tüm dersler en az bir öğrenci tarafından seçilmiştir.
+    </div>
+}

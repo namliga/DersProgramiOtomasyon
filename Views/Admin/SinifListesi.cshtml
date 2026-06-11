@@ -1,0 +1,94 @@
+﻿@model List<ODPNEU.Models.Siniflar>
+
+<h2>Sınıf Listesi</h2>
+
+<div style="max-height:650px; overflow-y:auto;">
+
+    <table class="table table-bordered" id="sinifTablosu">
+        <thead>
+            <tr>
+                <th>Blok / Fakülte</th>
+                <th>Sınıf Kodu</th>
+                <th>İşlem</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.BlokAdi</td>
+                    <td>@item.SinifAd</td>
+                    <td>
+                        <a asp-controller="Admin"
+                           asp-action="SinifDuzenle"
+                           asp-route-id="@item.Id"
+                           class="btn btn-warning btn-sm">
+                            Düzenle
+                        </a>
+
+                        <button type="button"
+                                class="btn btn-danger btn-sm"
+                                data-bs-toggle="modal"
+                                data-bs-target="#sinifSilModal"
+                                data-sinif-id="@item.Id"
+                                data-sinif-ad="@item.BlokAdi - @item.SinifAd">
+                            Sil
+                        </button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+</div>
+
+<div class="modal fade" id="sinifSilModal" tabindex="-1" aria-labelledby="sinifSilModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="sinifSilModalLabel">Sınıf Silme Onayı</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+
+            <div class="modal-body">
+                <p>
+                    <strong id="silinecekSinifAdi"></strong> adlı sınıfı silmek üzeresiniz.
+                </p>
+                <p class="text-danger mb-0">
+                    Bu işlem geri alınamaz. Devam etmek istiyor musunuz?
+                </p>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    Vazgeç
+                </button>
+
+                <a id="sinifSilOnayLinki" class="btn btn-danger">
+                    Evet, Sil
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts
+{
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const sinifSilModal = document.getElementById("sinifSilModal");
+
+            if (sinifSilModal) {
+                sinifSilModal.addEventListener("show.bs.modal", function (event) {
+                    const button = event.relatedTarget;
+                    const sinifId = button.getAttribute("data-sinif-id");
+                    const sinifAd = button.getAttribute("data-sinif-ad");
+
+                    document.getElementById("silinecekSinifAdi").textContent = sinifAd;
+                    document.getElementById("sinifSilOnayLinki").href = "/Admin/SinifSil/" + sinifId;
+                });
+            }
+        });
+    </script>
+}

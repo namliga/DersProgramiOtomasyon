@@ -1,0 +1,87 @@
+﻿@model List<ODPNEU.Models.Kullanici>
+
+<h2>Danışmanlık Yaptığım Öğrenciler</h2>
+
+<div class="alert alert-info mt-3">
+    Ders ekleme ve çıkarma işlemleri, öğrencinin detay sayfasındaki
+    <strong>Derslerini Yönet</strong> butonu üzerinden yapılmaktadır.
+</div>
+
+<div class="mb-3">
+    <div class="row">
+        <div class="col-md-4">
+            <input type="text"
+                   id="ogrenciAra"
+                   class="form-control"
+                   placeholder="Ad, Soyad veya Email ara..." />
+        </div>
+    </div>
+</div>
+
+<table class="table table-bordered" id="ogrenciTablosu">
+    <thead>
+        <tr>
+            <th>Ad</th>
+            <th>Soyad</th>
+            <th>E-posta</th>
+            <th>Görüntüle</th>
+            <th>Haftalık Çizelge</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var ogrenci in Model)
+        {
+            <tr>
+                <td>@ogrenci.Isim</td>
+                <td>@ogrenci.Soyisim</td>
+                <td>@ogrenci.Email</td>
+                <td>
+                    <a asp-controller="Home"
+                       asp-action="OgrenciDetay"
+                       asp-route-id="@ogrenci.Id"
+                       class="btn btn-info">
+                        👁
+                    </a>
+                </td>
+
+                <td>
+                    <a asp-controller="Home"
+                       asp-action="DanismanOgrenciHaftalikCizelge"
+                       asp-route-id="@ogrenci.Id"
+                       class="btn btn-primary">
+                        Çizelge
+                    </a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@section Scripts
+{
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const aramaKutusu = document.getElementById("ogrenciAra");
+            const tablo = document.getElementById("ogrenciTablosu");
+            const satirlar = tablo.getElementsByTagName("tbody")[0].getElementsByTagName("tr");
+
+            aramaKutusu.addEventListener("keyup", function () {
+                const filtre = aramaKutusu.value.toLocaleLowerCase('tr-TR').trim();
+
+                for (let i = 0; i < satirlar.length; i++) {
+                    const hucreler = satirlar[i].getElementsByTagName("td");
+
+                    const isim = hucreler[0]?.textContent.toLocaleLowerCase('tr-TR') || "";
+                    const soyisim = hucreler[1]?.textContent.toLocaleLowerCase('tr-TR') || "";
+                    const email = hucreler[2]?.textContent.toLocaleLowerCase('tr-TR') || "";
+
+                    if (isim.includes(filtre) || soyisim.includes(filtre) || email.includes(filtre)) {
+                        satirlar[i].style.display = "";
+                    } else {
+                        satirlar[i].style.display = "none";
+                    }
+                }
+            });
+        });
+    </script>
+}

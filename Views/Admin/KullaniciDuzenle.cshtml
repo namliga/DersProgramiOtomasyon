@@ -1,0 +1,30 @@
+﻿@model ODPNEU.Models.Kullanici
+
+<h2>Kullanıcı Düzenle</h2>
+
+<form method="post" asp-controller="Admin" asp-action="KullaniciDuzenle">
+    <input type="hidden" asp-for="Id" />
+
+    <div class="mb-3">
+        <label asp-for="Isim" class="form-label">Ad</label>
+        <input asp-for="Isim" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Soyisim" class="form-label">Soyad</label>
+        <input asp-for="Soyisim" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Email" class="form-label">E-posta</label>
+        <input asp-for="Email" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Sifre" class="form-label">Şifre</label>
+        <input asp-for="Sifre" class="form-control" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+    <a asp-controller="Admin" asp-action="Index" class="btn btn-secondary">İptal</a>
+</form>

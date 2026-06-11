@@ -1,0 +1,30 @@
+﻿@{
+    ViewData["Title"] = "Yetkisiz Erişim";
+}
+
+<div class="text-center py-5">
+    <h1 class="display-5 text-danger fw-bold">Yetkisiz Erişim</h1>
+
+    <p class="text-muted fs-5">
+        Bu sayfaya erişim yetkiniz bulunmamaktadır.
+    </p>
+
+    <div class="alert alert-warning mx-auto" style="max-width: 650px;">
+        Giriş yaptığınız kullanıcı rolü bu sayfayı görüntülemek için yeterli değildir.
+        Lütfen kendi paneliniz üzerinden işlem yapınız.
+    </div>
+
+    <div class="mt-4">
+        <a asp-controller="Home"
+           asp-action="AnaSayfa"
+           class="btn btn-primary">
+            Ana Sayfaya Dön
+        </a>
+
+        <a asp-controller="Home"
+           asp-action="Logout"
+           class="btn btn-outline-secondary">
+            Çıkış Yap
+        </a>
+    </div>
+</div>

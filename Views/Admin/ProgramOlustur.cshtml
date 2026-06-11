@@ -1,0 +1,196 @@
+﻿@{
+    var dersler = ViewBag.Dersler as List<ODPNEU.Models.Dersler>;
+    var siniflar = ViewBag.Siniflar as List<ODPNEU.Models.Siniflar>;
+    var gunler = ViewBag.Gunler as List<string>;
+    var saatSlotlari = ViewBag.SaatSlotlari as Dictionary<int, string>;
+}
+
+<h2>Otomatik Ders Programı Oluştur</h2>
+
+<div class="alert alert-info">
+    Sistem, öğretmeni atanmış dersleri mevcut sınıflar ve saat slotlarına göre otomatik yerleştirecektir.
+    <br />
+    <strong>Kural:</strong> 2 saatlik dersler aynı gün art arda, 3 saatlik derslerde ise 2 saat aynı gün art arda + 1 saat farklı gün olacak şekilde planlanacaktır.
+</div>
+
+<form method="post" asp-controller="Admin" asp-action="OtomatikProgramOlustur" class="mb-4">
+    @Html.AntiForgeryToken()
+    <button type="submit" class="btn btn-success btn-lg">
+        Otomatik Program Oluştur
+    </button>
+</form>
+
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+        <h5 class="mb-3">Sistemde Kullanılacak Dersler</h5>
+
+        <div class="mb-3">
+            <input type="text"
+                   id="programDersAra"
+                   class="form-control"
+                   placeholder="Ders kodu, ders adı veya öğretmen ara..." />
+        </div>
+
+        <div style="max-height: 420px; overflow-y: auto;">
+
+        <table class="table table-bordered" id="programDersTablosu">
+            <thead>
+                <tr>
+                    <th>Ders Kodu</th>
+                    <th>Ders Adı</th>
+                    <th>Haftalık Saat</th>
+                    <th>Öğretmen</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (dersler != null)
+                {
+                    @foreach (var ders in dersler)
+                    {
+                        <tr>
+                            <td>@ders.DersKodu</td>
+                            <td>@ders.DersAd</td>
+                            <td>@ders.HaftalikSaat</td>
+                            <td>@(ders.Egitmen != null ? ders.Egitmen.Isim + " " + ders.Egitmen.Soyisim : "Atanmadı")</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+        </div>
+
+        
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-body">
+                <h5>Kullanılacak Sınıflar</h5>
+                <div class="mb-3">
+                    <input type="text"
+                           id="programSinifAra"
+                           class="form-control"
+                           placeholder="Blok veya sınıf ara..." />
+                </div>
+                <div style="max-height: 420px; overflow-y: auto;">
+                    <ul class="list-group">
+                        @if (siniflar != null)
+                        {
+                            @foreach (var sinif in siniflar)
+                            {
+                                <li class="list-group-item sinif-item">
+                                    @sinif.BlokAdi - @sinif.SinifAd
+                                </li>
+                            }
+                        }
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-body">
+                <h5>Kullanılacak Saat Slotları</h5>
+                <ul class="list-group">
+                    @if (saatSlotlari != null)
+                    {
+                        @foreach (var slot in saatSlotlari)
+                        {
+                            <li class="list-group-item">
+                                Slot @slot.Key - @slot.Value
+                            </li>
+                        }
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts
+{
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const dersAra = document.getElementById("programDersAra");
+            const tablo = document.getElementById("programDersTablosu");
+
+            if (dersAra && tablo)
+            {
+                const satirlar =
+                    tablo.getElementsByTagName("tbody")[0]
+                    .getElementsByTagName("tr");
+
+                dersAra.addEventListener("keyup", function () {
+
+                    const filtre =
+                        dersAra.value
+                        .toLocaleLowerCase('tr-TR')
+                        .trim();
+
+                    for (let i = 0; i < satirlar.length; i++)
+                    {
+                        const hucreler =
+                            satirlar[i].getElementsByTagName("td");
+
+                        const kod =
+                            hucreler[0]?.textContent
+                            .toLocaleLowerCase('tr-TR') || "";
+
+                        const ad =
+                            hucreler[1]?.textContent
+                            .toLocaleLowerCase('tr-TR') || "";
+
+                        const ogretmen =
+                            hucreler[3]?.textContent
+                            .toLocaleLowerCase('tr-TR') || "";
+
+                        if (kod.includes(filtre) ||
+                            ad.includes(filtre) ||
+                            ogretmen.includes(filtre))
+                        {
+                            satirlar[i].style.display = "";
+                        }
+                        else
+                        {
+                            satirlar[i].style.display = "none";
+                        }
+                    }
+                });
+            }
+            const sinifAra = document.getElementById("programSinifAra");
+            const siniflar = document.querySelectorAll(".sinif-item");
+
+            if (sinifAra && siniflar)
+            {
+                sinifAra.addEventListener("keyup", function ()
+                {
+                    const filtre =
+                    sinifAra.value
+                    .toLocaleLowerCase('tr-TR')
+                    .trim();
+                    siniflar.forEach(function (item)
+                    {
+                        const metin =
+                        item.textContent
+                        .toLocaleLowerCase('tr-TR');
+                        
+                        if (metin.includes(filtre))
+                        {
+                            item.style.display = "";
+                        }
+                        else
+                        {
+                            item.style.display = "none";
+                        }
+                });
+            });
+        }
+
+        });
+    </script>
+}

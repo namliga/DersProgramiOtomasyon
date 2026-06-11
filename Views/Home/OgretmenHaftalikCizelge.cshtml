@@ -1,0 +1,93 @@
+﻿@model List<ODPNEU.Models.DersAtama>
+
+@{
+    var saatSlotlari = ViewBag.SaatSlotlari as Dictionary<int, string>;
+
+    var gunler = new List<DayOfWeek>
+    {
+        DayOfWeek.Monday,
+        DayOfWeek.Tuesday,
+        DayOfWeek.Wednesday,
+        DayOfWeek.Thursday,
+        DayOfWeek.Friday
+    };
+
+    string GunAdi(DayOfWeek gun) => gun switch
+    {
+        DayOfWeek.Monday => "Pazartesi",
+        DayOfWeek.Tuesday => "Salı",
+        DayOfWeek.Wednesday => "Çarşamba",
+        DayOfWeek.Thursday => "Perşembe",
+        DayOfWeek.Friday => "Cuma",
+        _ => gun.ToString()
+    };
+}
+@functions {
+    string KutuRengi(string dersKodu)
+    {
+        var renkler = new[]
+        {
+            "#e3f2fd",
+            "#fce4ec",
+            "#e8f5e9",
+            "#fff3e0",
+            "#ede7f6",
+            "#f3e5f5",
+            "#e0f7fa",
+            "#f9fbe7"
+        };
+
+        int index = Math.Abs(dersKodu.GetHashCode()) % renkler.Length;
+        return renkler[index];
+    }
+}
+
+<h2>Öğretmen Haftalık Ders Çizelgesi</h2>
+
+<table class="table table-bordered text-center align-middle">
+    <thead>
+        <tr>
+            <th>Saat</th>
+            @foreach (var gun in gunler)
+            {
+                <th>@GunAdi(gun)</th>
+            }
+        </tr>
+    </thead>
+    <tbody>
+        @if (saatSlotlari != null)
+        {
+            @foreach (var slot in saatSlotlari)
+            {
+                <tr>
+                    <td><strong>@slot.Value</strong></td>
+
+                    @foreach (var gun in gunler)
+                    {
+                        var kayitlar = Model
+                        .Where(x => x.Gun == gun && x.SaatSlotu == slot.Key)
+                        .ToList();
+
+                        <td>
+                            @if (kayitlar.Any())
+                            {
+                                @foreach (var kayit in kayitlar)
+                                {
+                                    <div style="margin-bottom:8px; padding:6px; border-radius:8px; background:@KutuRengi(kayit.Ders.DersKodu);">
+                                        <div><strong>@kayit.Ders.DersKodu</strong></div>
+                                        <div>@kayit.Ders.DersAd</div>
+                                        <div>@kayit.Sinif.BlokAdi - @kayit.Sinif.SinifAd</div>
+                                    </div>
+                                }
+                            }
+                            else
+                            {
+                                <span class="text-muted">-</span>
+                            }
+                        </td>
+                    }
+                </tr>
+            }
+        }
+    </tbody>
+</table>

@@ -1,0 +1,166 @@
+﻿@model List<ODPNEU.Models.Dersler>
+
+<h2>Ders Listesi</h2>
+
+<div class="mb-3">
+    <div class="row">
+        <div class="col-md-4">
+            <input type="text"
+                   id="dersAra"
+                   class="form-control"
+                   placeholder="Ders kodu veya ders adı ara..." />
+        </div>
+    </div>
+</div>
+
+<div style="max-height: 650px; overflow-y: auto;">
+
+<table class="table table-bordered" id="dersTablosu">
+    <thead>
+        <tr>
+            <th>Ders Kodu</th>
+            <th>Ders Adı</th>
+            <th>Haftalık Saat</th>
+            <th>Öğretmen</th>
+            <th>Öğretmen Ata</th>
+            <th>İşlem</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.DersKodu</td>
+                <td>@item.DersAd</td>
+                <td>@item.HaftalikSaat</td>
+                <td>
+                    @if (item.Egitmen != null)
+                    {
+                        @(item.Egitmen.Isim + " " + item.Egitmen.Soyisim)
+                    }
+                    else
+                    {
+                        <span>Atanmadı</span>
+                    }
+                </td>
+                <td>
+                    <form asp-controller="Admin" asp-action="OgretmenAtaDerse" method="post" class="d-flex gap-2">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="dersId" value="@item.Id" />
+
+                        <select name="ogretmenId" class="form-select">
+                            @foreach (var ogretmen in (List<ODPNEU.Models.Kullanici>)ViewBag.Ogretmenler)
+                            {
+                                if (item.EgitmenId == ogretmen.Id)
+                                {
+                                    <option value="@ogretmen.Id" selected>
+                                        @(ogretmen.Isim + " " + ogretmen.Soyisim)
+                                    </option>
+                                }
+                                else
+                                {
+                                    <option value="@ogretmen.Id">
+                                        @(ogretmen.Isim + " " + ogretmen.Soyisim)
+                                    </option>
+                                }
+                            }
+                        </select>
+
+                        <button type="submit" class="btn btn-primary">Ata</button>
+                    </form>
+                </td>
+                
+                    <td>
+                        <a asp-controller="Admin"
+                           asp-action="DersDuzenle"
+                           asp-route-id="@item.Id"
+                           class="btn btn-warning btn-sm">
+                            Düzenle
+                        </a>
+
+                        <button type="button"
+                                class="btn btn-danger btn-sm"
+                                data-bs-toggle="modal"
+                                data-bs-target="#dersSilModal"
+                                data-ders-id="@item.Id"
+                                data-ders-ad="@item.DersKodu - @item.DersAd">
+                            Sil
+                        </button>
+                    </td>
+            </tr>
+        }
+    </tbody>
+</table>
+</div>
+
+<div class="modal fade" id="dersSilModal" tabindex="-1" aria-labelledby="dersSilModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="dersSilModalLabel">Ders Silme Onayı</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+
+            <div class="modal-body">
+                <p>
+                    <strong id="silinecekDersAdi"></strong> adlı dersi silmek üzeresiniz.
+                </p>
+                <p class="text-danger mb-0">
+                    Bu işlem geri alınamaz. Devam etmek istiyor musunuz?
+                </p>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    Vazgeç
+                </button>
+
+                <a id="dersSilOnayLinki" class="btn btn-danger">
+                    Evet, Sil
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts
+{
+    <script>
+        document.addEventListener("DOMContentLoaded", function () 
+        {
+                    const dersSilModal = document.getElementById("dersSilModal");
+
+        if (dersSilModal) 
+            {
+                dersSilModal.addEventListener("show.bs.modal", function (event) {
+                const button = event.relatedTarget;
+                const dersId = button.getAttribute("data-ders-id");
+                const dersAd = button.getAttribute("data-ders-ad");
+
+                document.getElementById("silinecekDersAdi").textContent = dersAd;
+                document.getElementById("dersSilOnayLinki").href = "/Admin/DersSil/" + dersId;
+            });
+        }
+            const aramaKutusu = document.getElementById("dersAra");
+            const tablo = document.getElementById("dersTablosu");
+            const satirlar = tablo.getElementsByTagName("tbody")[0].getElementsByTagName("tr");
+
+            aramaKutusu.addEventListener("keyup", function () {
+                const filtre = aramaKutusu.value.toLocaleLowerCase('tr-TR').trim();
+
+                for (let i = 0; i < satirlar.length; i++) {
+                    const hucreler = satirlar[i].getElementsByTagName("td");
+
+                    const dersKodu = hucreler[0]?.textContent.toLocaleLowerCase('tr-TR') || "";
+                    const dersAdi = hucreler[1]?.textContent.toLocaleLowerCase('tr-TR') || "";
+
+                    if (dersKodu.includes(filtre) || dersAdi.includes(filtre)) {
+                        satirlar[i].style.display = "";
+                    } else {
+                        satirlar[i].style.display = "none";
+                    }
+                }
+            });
+        });
+    </script>
+}

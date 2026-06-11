@@ -1,0 +1,107 @@
+﻿@model List<ODPNEU.Models.OgrenciDersKayit>
+
+@{
+    var ogrenci = ViewBag.Ogrenci as ODPNEU.Models.Kullanici;
+    var eklenebilirDersler = ViewBag.EklenebilirDersler as List<ODPNEU.Models.Dersler>;
+}
+
+<h2>Öğrenci Ders Yönetimi</h2>
+
+@if (ogrenci != null)
+{
+    <h5>@ogrenci.Isim @ogrenci.Soyisim</h5>
+}
+
+@if (TempData["DersMesaji"] != null)
+{
+    <div class="alert alert-info">
+        @TempData["DersMesaji"]
+    </div>
+}
+
+<h4 class="mt-4">Kayıtlı Dersler</h4>
+
+@if (Model.Any())
+{
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Ders Kodu</th>
+                <th>Ders Adı</th>
+                <th>Haftalık Saat</th>
+                <th>İşlem</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var kayit in Model)
+            {
+                <tr>
+                    <td>@kayit.Ders.DersKodu</td>
+                    <td>@kayit.Ders.DersAd</td>
+                    <td>@kayit.Ders.HaftalikSaat</td>
+                    <td>
+                        <form method="post" asp-controller="Admin" asp-action="AdminDersBirak">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="kayitId" value="@kayit.Id" />
+                            <button type="submit" class="btn btn-danger">Dersi Çıkar</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <div class="alert alert-warning">
+        Bu öğrenciye kayıtlı ders bulunmamaktadır.
+    </div>
+}
+
+<h4 class="mt-4">Ders Ekle</h4>
+
+@if (eklenebilirDersler != null && eklenebilirDersler.Any())
+{
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Ders Kodu</th>
+                <th>Ders Adı</th>
+                <th>Haftalık Saat</th>
+                <th>Öğretmen</th>
+                <th>İşlem</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var ders in eklenebilirDersler)
+            {
+                <tr>
+                    <td>@ders.DersKodu</td>
+                    <td>@ders.DersAd</td>
+                    <td>@ders.HaftalikSaat</td>
+                    <td>
+                        @(ders.Egitmen != null ? ders.Egitmen.Isim + " " + ders.Egitmen.Soyisim : "Atanmadı")
+                    </td>
+                    <td>
+                        <form method="post" asp-controller="Admin" asp-action="AdminDersEkle">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="ogrenciId" value="@ogrenci?.Id" />
+                            <input type="hidden" name="dersId" value="@ders.Id" />
+                            <button type="submit" class="btn btn-success">Dersi Ekle</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <div class="alert alert-success">
+        Bu öğrenci için eklenebilecek başka ders bulunmamaktadır.
+    </div>
+}
+
+<a asp-controller="Admin" asp-action="OgrenciListesi" class="btn btn-secondary mt-3">
+    Geri Dön
+</a>
